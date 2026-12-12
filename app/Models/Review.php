@@ -13,7 +13,13 @@ class Review extends Model
         'contact_request_id',
         'rating',
         'comment',
+        'is_hidden',
     ];
+
+    protected function casts(): array
+    {
+        return ['is_hidden' => 'boolean'];
+    }
 
     public function student(): BelongsTo
     {

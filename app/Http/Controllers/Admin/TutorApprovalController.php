@@ -23,6 +23,12 @@ class TutorApprovalController extends Controller
 
     public function approveProfile(Request $request, TutorProfile $tutorProfile): RedirectResponse
     {
+        if ($tutorProfile->tutor_type === 'university_student') {
+            $hasDocument = $tutorProfile->documents()->whereIn('status', ['pending', 'approved'])->exists();
+
+            abort_if(! $hasDocument, 422, 'This tutor has not uploaded a student document.');
+        }
+
         $tutorProfile->update([
             'status' => 'approved',
             'approved_by' => $request->user()->id,

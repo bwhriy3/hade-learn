@@ -51,6 +51,9 @@
                             <div>
                                 <p class="font-medium">{{ $request->student->name }}</p>
                                 <p class="text-sm text-gray-500">{{ $request->subject->name ?? 'General' }} — {{ $request->message }}</p>
+                                @if ($request->isAccepted())
+                                    <p class="text-sm text-gray-600 mt-1">Contact: {{ $request->student->email }} {{ $request->student->phone }}</p>
+                                @endif
                             </div>
                             @if ($request->status === 'pending')
                                 <div class="flex gap-2">

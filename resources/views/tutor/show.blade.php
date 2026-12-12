@@ -35,8 +35,23 @@
 
                 @auth
                     @if (auth()->user()->hasRole('student'))
-                        <form method="POST" action="{{ route('contact-requests.store', $tutor) }}" class="mt-4">
+                        <form method="POST" action="{{ route('contact-requests.store', $tutor) }}" class="mt-4 flex flex-wrap items-end gap-2">
                             @csrf
+                            @if ($tutor->subjects->isNotEmpty())
+                                <select name="subject_id" class="text-sm border-gray-300 rounded-md">
+                                    <option value="">Any subject</option>
+                                    @foreach ($tutor->subjects as $subject)
+                                        <option value="{{ $subject->id }}">{{ $subject->name }}</option>
+                                    @endforeach
+                                </select>
+                            @endif
+                            <select name="level" class="text-sm border-gray-300 rounded-md">
+                                <option value="">Any level</option>
+                                <option value="primary">Primary</option>
+                                <option value="secondary">Secondary</option>
+                                <option value="high_school">High school</option>
+                                <option value="university">University</option>
+                            </select>
                             <x-primary-button>Request contact</x-primary-button>
                         </form>
                     @endif

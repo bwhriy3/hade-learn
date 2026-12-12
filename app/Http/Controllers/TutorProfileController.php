@@ -53,7 +53,7 @@ class TutorProfileController extends Controller
             'subjects.*' => ['exists:subjects,id'],
             'levels' => ['array'],
             'levels.*' => ['in:primary,secondary,high_school,university'],
-            'cv' => ['nullable', 'file', 'mimes:pdf,doc,docx', 'max:5120'],
+            'cv' => ['nullable', 'file', 'mimes:pdf', 'max:5120'],
             'verification_document' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
         ]);
 

@@ -21,7 +21,12 @@ class SearchController extends Controller
         }
 
         if ($request->filled('subject_id')) {
-            $query->whereHas('subjects', fn ($q) => $q->where('subjects.id', $request->integer('subject_id')));
+            $query->whereHas('subjects', function ($q) use ($request) {
+                $q->where('subjects.id', $request->integer('subject_id'));
+                if ($request->filled('level')) {
+                    $q->where('subject_tutor_profile.level', $request->string('level'));
+                }
+            });
         }
 
         if ($request->filled('tutor_type')) {
@@ -38,16 +43,16 @@ class SearchController extends Controller
 
         $tutors = $query->get();
 
-        $user = $request->user();
-        $ranked = $user
-            ? $matching->rank($tutors, $user, $request->float('max_price') ?: null)
-            : $tutors->map(fn ($t) => ['tutor' => $t, 'score' => null, 'breakdown' => null]);
+        // Ranking works for guests too: use the logged-in student's city, or the
+        // city chosen in the search filters when there is no account yet (FR-21).
+        $cityId = $request->user()?->city_id ?? $request->integer('city_id') ?: null;
+        $ranked = $matching->rank($tutors, $cityId, $request->float('max_price') ?: null);
 
         return view('search.index', [
             'results' => $ranked,
             'cities' => City::where('is_active', true)->orderBy('name')->get(),
             'subjects' => Subject::where('is_active', true)->orderBy('name')->get(),
-            'filters' => $request->only(['city_id', 'subject_id', 'tutor_type', 'max_price', 'min_rating']),
+            'filters' => $request->only(['city_id', 'subject_id', 'tutor_type', 'max_price', 'min_rating', 'level']),
         ]);
     }
 }

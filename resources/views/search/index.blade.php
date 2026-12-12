@@ -38,6 +38,16 @@
                     </select>
                 </div>
                 <div>
+                    <x-input-label value="Level" />
+                    <select name="level" class="block mt-1 w-full border-gray-300 rounded-md shadow-sm">
+                        <option value="">Any</option>
+                        <option value="primary" @selected(($filters['level'] ?? null) === 'primary')>Primary</option>
+                        <option value="secondary" @selected(($filters['level'] ?? null) === 'secondary')>Secondary</option>
+                        <option value="high_school" @selected(($filters['level'] ?? null) === 'high_school')>High school</option>
+                        <option value="university" @selected(($filters['level'] ?? null) === 'university')>University</option>
+                    </select>
+                </div>
+                <div>
                     <x-input-label value="Max budget (TL/hr)" />
                     <x-text-input type="number" name="max_price" class="block mt-1 w-full" :value="$filters['max_price'] ?? ''" />
                 </div>
@@ -73,9 +83,24 @@
                         </div>
                         @auth
                             @if (auth()->user()->hasRole('student'))
-                                <form method="POST" action="{{ route('contact-requests.store', $tutor) }}">
+                                <form method="POST" action="{{ route('contact-requests.store', $tutor) }}" class="flex flex-col gap-2 w-40">
                                     @csrf
-                                    <x-secondary-button>Request contact</x-secondary-button>
+                                    @if ($tutor->subjects->isNotEmpty())
+                                        <select name="subject_id" class="text-sm border-gray-300 rounded-md">
+                                            <option value="">Any subject</option>
+                                            @foreach ($tutor->subjects as $subject)
+                                                <option value="{{ $subject->id }}">{{ $subject->name }}</option>
+                                            @endforeach
+                                        </select>
+                                    @endif
+                                    <select name="level" class="text-sm border-gray-300 rounded-md">
+                                        <option value="">Any level</option>
+                                        <option value="primary">Primary</option>
+                                        <option value="secondary">Secondary</option>
+                                        <option value="high_school">High school</option>
+                                        <option value="university">University</option>
+                                    </select>
+                                    <x-secondary-button class="justify-center">Request contact</x-secondary-button>
                                 </form>
                             @endif
                         @endauth

@@ -110,7 +110,7 @@
                 </div>
 
                 <div>
-                    <x-input-label for="cv" value="CV / Portfolio (PDF or Word)" />
+                    <x-input-label for="cv" value="CV / Portfolio (PDF)" />
                     <input type="file" id="cv" name="cv" class="block mt-1 w-full">
                     @if ($profile?->cv_path)
                         <p class="text-sm text-gray-500 mt-1">A file is already uploaded.</p>

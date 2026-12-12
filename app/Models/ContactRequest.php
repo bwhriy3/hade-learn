@@ -12,6 +12,7 @@ class ContactRequest extends Model
         'student_id',
         'tutor_profile_id',
         'subject_id',
+        'level',
         'message',
         'status',
         'distance_score',

@@ -37,15 +37,33 @@ class ContactRequestController extends Controller
 
         $data = $request->validate([
             'subject_id' => ['nullable', 'exists:subjects,id'],
+            'level' => ['nullable', 'in:primary,secondary,high_school,university'],
             'message' => ['nullable', 'string', 'max:1000'],
         ]);
 
-        $score = $matching->rank(collect([$tutorProfile]), $request->user())->first();
+        $student = $request->user();
+
+        // BR-04: at most five pending requests at once.
+        abort_if(
+            $student->contactRequestsSent()->where('status', 'pending')->count() >= 5,
+            422,
+            'You can have at most 5 pending requests.'
+        );
+
+        // BR-05: cannot send a new request to a tutor while an earlier one is still pending.
+        abort_if(
+            $student->contactRequestsSent()->where('tutor_profile_id', $tutorProfile->id)->where('status', 'pending')->exists(),
+            422,
+            'You already have a pending request with this tutor.'
+        );
+
+        $score = $matching->rank(collect([$tutorProfile]), $student->city_id)->first();
 
         ContactRequest::create([
-            'student_id' => $request->user()->id,
+            'student_id' => $student->id,
             'tutor_profile_id' => $tutorProfile->id,
             'subject_id' => $data['subject_id'] ?? null,
+            'level' => $data['level'] ?? null,
             'message' => $data['message'] ?? null,
             'distance_score' => $score['breakdown']['distance'],
             'budget_score' => $score['breakdown']['budget'],
@@ -59,6 +77,7 @@ class ContactRequestController extends Controller
     public function respond(Request $request, ContactRequest $contactRequest): RedirectResponse
     {
         abort_if($contactRequest->tutorProfile->user_id !== $request->user()->id, 403);
+        abort_if($contactRequest->status !== 'pending', 403);
 
         $data = $request->validate(['decision' => ['required', 'in:accepted,rejected']]);
 

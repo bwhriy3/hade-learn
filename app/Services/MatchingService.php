@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Models\MatchingModelWeight;
 use App\Models\TutorProfile;
-use App\Models\User;
 use Illuminate\Support\Collection;
 
 /**
@@ -31,16 +30,19 @@ class MatchingService
     public function __construct(private readonly MatchingModelWeight $weights = new MatchingModelWeight()) {}
 
     /**
+     * $cityId is the student's city when known (logged-in student) or the city chosen
+     * in the search filters for a guest; either way ranking works without a user account.
+     *
      * @param  Collection<int, TutorProfile>  $tutors
      * @return Collection<int, array{tutor: TutorProfile, score: float, breakdown: array}>
      */
-    public function rank(Collection $tutors, User $student, ?float $budget = null): Collection
+    public function rank(Collection $tutors, ?int $cityId, ?float $budget = null): Collection
     {
         $model = MatchingModelWeight::current();
 
         return $tutors
-            ->map(function (TutorProfile $tutor) use ($student, $budget, $model) {
-                $distance = $this->distanceScore($tutor, $student);
+            ->map(function (TutorProfile $tutor) use ($cityId, $budget, $model) {
+                $distance = $this->distanceScore($tutor, $cityId);
                 $budgetScore = $this->budgetScore($tutor, $budget);
                 $rating = $this->bayesianRating($tutor) / 5;
 
@@ -65,13 +67,13 @@ class MatchingService
             ->values();
     }
 
-    public function distanceScore(TutorProfile $tutor, User $student): float
+    public function distanceScore(TutorProfile $tutor, ?int $cityId): float
     {
-        if (! $student->city_id || ! $tutor->city_id) {
+        if (! $cityId || ! $tutor->city_id) {
             return self::OTHER_CITY_SCORE;
         }
 
-        return $tutor->city_id === $student->city_id ? self::SAME_CITY_SCORE : self::OTHER_CITY_SCORE;
+        return $tutor->city_id === $cityId ? self::SAME_CITY_SCORE : self::OTHER_CITY_SCORE;
     }
 
     public function budgetScore(TutorProfile $tutor, ?float $budget): float
