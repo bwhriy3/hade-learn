@@ -19,10 +19,7 @@
         <header class="bg-white border-b">
             <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
                 <a href="{{ url('/') }}" class="flex items-center gap-2">
-                    <span class="relative inline-flex w-7 h-7">
-                        <span class="absolute left-0 w-5 h-5 rounded-full bg-indigo-700"></span>
-                        <span class="absolute right-0 w-5 h-5 rounded-full bg-amber-500"></span>
-                    </span>
+                    <x-hade-logo class="w-8 h-8" />
                     <span class="text-lg font-bold tracking-tight text-indigo-900">HADE LEARN</span>
                 </a>
                 <nav class="hidden sm:flex items-center gap-6 text-sm text-gray-600">
@@ -73,10 +70,7 @@
 
                 <div class="relative">
                     <div class="aspect-[4/3] rounded-2xl bg-gradient-to-br from-indigo-700 to-indigo-900 flex items-center justify-center">
-                        <span class="relative inline-flex w-20 h-20">
-                            <span class="absolute left-0 w-14 h-14 rounded-full bg-white/90"></span>
-                            <span class="absolute right-0 w-14 h-14 rounded-full bg-amber-400"></span>
-                        </span>
+                        <x-hade-logo class="w-24 h-24" light />
                     </div>
                     <div class="absolute -bottom-6 left-6 right-6 sm:right-auto sm:w-72 bg-white rounded-xl shadow-lg p-4">
                         <p class="text-xs font-semibold text-indigo-700 uppercase tracking-wide">A little local encouragement</p>
