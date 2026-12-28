@@ -63,8 +63,6 @@ class TutorProfileController extends Controller
 
         $profile = $request->user()->tutorProfile ?? new TutorProfile(['user_id' => $request->user()->id]);
 
-        $wasApproved = $profile->exists && $profile->status === 'approved';
-
         $profile->fill([
             'city_id' => $data['city_id'],
             'tutor_type' => $data['tutor_type'],
@@ -74,8 +72,9 @@ class TutorProfileController extends Controller
             'hourly_price' => $data['hourly_price'],
             'travels_other_cities' => $request->boolean('travels_other_cities'),
             'home_lessons' => $request->boolean('home_lessons'),
-            // Any profile edit after approval must be re-reviewed (FR-04/FR-44 integrity).
-            'status' => $wasApproved ? 'pending' : $profile->status ?? 'pending',
+            // Every edit goes back to the admin, also after a rejection (FR-04/FR-44 integrity).
+            'status' => 'pending',
+            'rejection_reason' => null,
             // Tutor can temporarily hide their own profile from search results (FR-13).
             'is_active' => $profile->exists ? $request->boolean('is_active') : true,
         ]);
