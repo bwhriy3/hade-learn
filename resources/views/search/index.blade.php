@@ -48,7 +48,7 @@
                     </select>
                 </div>
                 <div>
-                    <x-input-label value="Max budget (TL/hr)" />
+                    <x-input-label value="Budget (TL/hr)" />
                     <x-text-input type="number" name="max_price" class="block mt-1 w-full" :value="$filters['max_price'] ?? ''" />
                 </div>
                 <div>

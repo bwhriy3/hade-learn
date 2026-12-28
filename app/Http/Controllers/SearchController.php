@@ -12,6 +12,8 @@ use Illuminate\View\View;
 /** Public tutor search with filtering (FR-13, FR-14, FR-15) and AI-ranked results (FR-21). */
 class SearchController extends Controller
 {
+    private const BUDGET_TOLERANCE = 1.25;
+
     public function __invoke(Request $request, MatchingService $matching): View
     {
         $query = TutorProfile::approvedAndActive()->with(['city', 'subjects', 'user']);
@@ -33,8 +35,10 @@ class SearchController extends Controller
             $query->where('tutor_type', $request->string('tutor_type'));
         }
 
+        // The budget is a soft limit: tutors up to 25% above it stay in the list, and the
+        // matching score lowers their budget component (see MatchingService::budgetScore).
         if ($request->filled('max_price')) {
-            $query->where('hourly_price', '<=', $request->float('max_price'));
+            $query->where('hourly_price', '<=', $request->float('max_price') * self::BUDGET_TOLERANCE);
         }
 
         if ($request->filled('min_rating')) {

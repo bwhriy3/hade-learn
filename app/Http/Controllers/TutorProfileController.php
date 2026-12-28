@@ -42,6 +42,8 @@ class TutorProfileController extends Controller
     {
         $data = $request->validate([
             'city_id' => ['required', 'exists:cities,id'],
+            // Stored on the user; revealed to the student only after the tutor accepts a request.
+            'phone' => ['required', 'string', 'max:20', 'regex:/^[0-9 +()\-]{7,20}$/'],
             'tutor_type' => ['required', 'in:graduate,university_student'],
             'bio' => ['required', 'string', 'max:2000'],
             'university' => ['nullable', 'string', 'max:150'],
@@ -56,6 +58,8 @@ class TutorProfileController extends Controller
             'cv' => ['nullable', 'file', 'mimes:pdf', 'max:5120'],
             'verification_document' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
         ]);
+
+        $request->user()->update(['phone' => $data['phone']]);
 
         $profile = $request->user()->tutorProfile ?? new TutorProfile(['user_id' => $request->user()->id]);
 

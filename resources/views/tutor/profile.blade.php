@@ -44,6 +44,13 @@
                 </div>
 
                 <div>
+                    <x-input-label for="phone" value="Phone" />
+                    <x-text-input type="tel" id="phone" name="phone" class="block mt-1 w-full" :value="old('phone', auth()->user()->phone)" required placeholder="0533 123 4567" />
+                    <p class="text-sm text-gray-500 mt-1">Students see your phone and email only after you accept their request.</p>
+                    <x-input-error :messages="$errors->get('phone')" class="mt-2" />
+                </div>
+
+                <div>
                     <x-input-label for="tutor_type" value="I am a" />
                     <select name="tutor_type" id="tutor_type" class="block mt-1 w-full border-gray-300 rounded-md shadow-sm" required>
                         <option value="graduate" @selected(old('tutor_type', $profile->tutor_type ?? null) === 'graduate')>University graduate</option>
@@ -124,7 +131,11 @@
                     @if ($profile?->documents->isNotEmpty())
                         <ul class="text-sm text-gray-600 mt-2 space-y-1">
                             @foreach ($profile->documents as $document)
-                                <li>{{ $document->original_name }} — <span class="font-medium">{{ ucfirst($document->status) }}</span></li>
+                                <li>{{ $document->original_name }} — <span class="font-medium">{{ ucfirst($document->status) }}</span>
+                                    @if ($document->status === 'rejected' && $document->admin_note)
+                                        <span class="text-red-600">(Reason: {{ $document->admin_note }})</span>
+                                    @endif
+                                </li>
                             @endforeach
                         </ul>
                     @endif

@@ -17,7 +17,8 @@ Route::get('/', function () {
 
 Route::get('/dashboard', DashboardController::class)->middleware(['auth', 'verified'])->name('dashboard');
 
-// Search (FR-13, FR-14, FR-15) + AI-ranked results (FR-21): open to guests, ranking only applies when logged in
+// Search and public tutor profile: open to guests. Results are ranked for guests too,
+// using the city chosen in the filters (logged-in users: their own city).
 Route::get('/search', SearchController::class)->name('search.index');
 Route::get('/tutors/{tutorProfile}', [TutorProfileController::class, 'show'])->name('tutors.show');
 

@@ -26,6 +26,13 @@ class ProfileUpdateRequest extends FormRequest
                 'max:255',
                 Rule::unique(User::class)->ignore($this->user()->id),
             ],
+            'phone' => [
+                Rule::requiredIf($this->user()->hasRole('tutor')),
+                'nullable',
+                'string',
+                'max:20',
+                'regex:/^[0-9 +()\-]{7,20}$/',
+            ],
         ];
     }
 }

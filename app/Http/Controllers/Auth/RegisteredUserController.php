@@ -40,6 +40,9 @@ class RegisteredUserController extends Controller
             // Admin accounts are never created through public registration (FR-05)
             'role' => ['required', 'in:student,tutor'],
             'city_id' => ['required', 'exists:cities,id'],
+            // Shared only with the other side of an accepted contact request. Required for tutors,
+            // because a parent who is accepted needs a number to call.
+            'phone' => ['nullable', 'required_if:role,tutor', 'string', 'max:20', 'regex:/^[0-9 +()\-]{7,20}$/'],
         ]);
 
         $user = User::create([
@@ -48,6 +51,7 @@ class RegisteredUserController extends Controller
             'password' => Hash::make($request->password),
             'role' => $request->role,
             'city_id' => $request->city_id,
+            'phone' => $request->phone,
         ]);
 
         event(new Registered($user));

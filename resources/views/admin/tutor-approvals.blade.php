@@ -21,15 +21,17 @@
                                 <a href="{{ route('admin.tutor-profiles.cv', $profile) }}" target="_blank" class="text-indigo-600 underline text-sm">View CV</a>
                             @endif
                         </div>
-                        <div class="flex gap-2">
+                        <div class="flex flex-col items-end gap-2 shrink-0">
                             <form method="POST" action="{{ route('admin.tutor-profiles.approve', $profile) }}">
                                 @csrf
                                 <x-primary-button>Approve</x-primary-button>
                             </form>
-                            <form method="POST" action="{{ route('admin.tutor-profiles.reject', $profile) }}" onsubmit="return reject(this)">
+                            <form method="POST" action="{{ route('admin.tutor-profiles.reject', $profile) }}" class="flex gap-2 items-start">
                                 @csrf
-                                <input type="hidden" name="rejection_reason" value="Does not meet requirements">
-                                <x-secondary-button>Reject</x-secondary-button>
+                                <textarea name="rejection_reason" rows="2" maxlength="500" required
+                                    placeholder="Reason shown to the tutor"
+                                    class="text-sm w-56 border-gray-300 rounded-md shadow-sm"></textarea>
+                                <x-secondary-button type="submit">Reject</x-secondary-button>
                             </form>
                         </div>
                     </div>
@@ -46,15 +48,17 @@
                             <p class="font-medium">{{ $document->tutorProfile->user->name }}</p>
                             <a href="{{ route('admin.documents.view', $document) }}" target="_blank" class="text-indigo-600 underline text-sm">{{ $document->original_name }}</a>
                         </div>
-                        <div class="flex gap-2">
+                        <div class="flex flex-col items-end gap-2 shrink-0">
                             <form method="POST" action="{{ route('admin.documents.approve', $document) }}">
                                 @csrf
                                 <x-primary-button>Approve</x-primary-button>
                             </form>
-                            <form method="POST" action="{{ route('admin.documents.reject', $document) }}">
+                            <form method="POST" action="{{ route('admin.documents.reject', $document) }}" class="flex gap-2 items-start">
                                 @csrf
-                                <input type="hidden" name="admin_note" value="Document unclear or invalid">
-                                <x-secondary-button>Reject</x-secondary-button>
+                                <textarea name="admin_note" rows="2" maxlength="500" required
+                                    placeholder="Reason shown to the tutor"
+                                    class="text-sm w-56 border-gray-300 rounded-md shadow-sm"></textarea>
+                                <x-secondary-button type="submit">Reject</x-secondary-button>
                             </form>
                         </div>
                     </div>

@@ -30,7 +30,7 @@
                     @auth
                         <a href="{{ route('dashboard') }}" class="inline-flex items-center px-4 py-2 bg-indigo-700 text-white rounded-md text-sm font-semibold hover:bg-indigo-800">Dashboard</a>
                     @else
-                        <a href="{{ route('login') }}" class="text-gray-600 hover:text-gray-900">Sign in</a>
+                        <a href="{{ route('login') }}" class="text-gray-600 hover:text-gray-900">Log in</a>
                         <a href="{{ route('register') }}" class="inline-flex items-center px-4 py-2 bg-indigo-700 text-white rounded-md text-sm font-semibold hover:bg-indigo-800">Join HADE</a>
                     @endauth
                 </div>
