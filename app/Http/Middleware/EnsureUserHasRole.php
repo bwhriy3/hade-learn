@@ -17,11 +17,11 @@ class EnsureUserHasRole
         $user = $request->user();
 
         if (! $user || ! $user->hasRole(...$roles)) {
-            abort(403, 'You do not have permission to access this page.');
+            abort(403, __('You do not have permission to open this page.'));
         }
 
         if ($user->status === 'suspended') {
-            abort(403, 'Your account has been suspended.');
+            abort(403, __('Your account has been suspended.'));
         }
 
         return $next($request);

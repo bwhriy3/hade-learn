@@ -1,82 +1,91 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">Contact requests</h2>
+        <h1 class="page-title">{{ __('Contact requests') }}</h1>
     </x-slot>
 
-    <div class="py-12">
-        <div class="max-w-4xl mx-auto sm:px-6 lg:px-8 space-y-8">
-
-            @if (session('status'))
-                <div class="bg-green-50 border border-green-200 text-green-800 rounded-md p-4">{{ session('status') }}</div>
-            @endif
-
-            @if (auth()->user()->hasRole('student'))
-                <div class="bg-white shadow-sm sm:rounded-lg p-6">
-                    <h3 class="font-semibold mb-4">Requests I sent</h3>
-                    @forelse ($sent as $request)
-                        <div class="border-t py-3">
-                            <p class="font-medium">{{ $request->tutorProfile->user->name }}
-                                <span @class(['ml-2 text-sm', 'text-yellow-600' => $request->status === 'pending', 'text-green-600' => $request->status === 'accepted', 'text-red-600' => $request->status === 'rejected'])>{{ ucfirst($request->status) }}</span>
-                            </p>
-                            @if ($request->isAccepted())
-                                <p class="text-sm text-gray-600 mt-1">Contact: {{ $request->tutorProfile->user->email }} {{ $request->tutorProfile->user->phone }}</p>
-
-                                @if (! $request->review)
-                                    <form method="POST" action="{{ route('reviews.store', $request) }}" class="mt-2 flex items-center gap-2">
-                                        @csrf
-                                        <select name="rating" class="border-gray-300 rounded-md text-sm">
-                                            @for ($i = 5; $i >= 1; $i--)
-                                                <option value="{{ $i }}">{{ $i }} ⭐</option>
-                                            @endfor
-                                        </select>
-                                        <input type="text" name="comment" placeholder="Comment (optional)" class="border-gray-300 rounded-md text-sm flex-1">
-                                        <x-secondary-button>Leave review</x-secondary-button>
-                                    </form>
-                                @else
-                                    <p class="text-sm text-gray-500 mt-1">You rated this tutor {{ $request->review->rating }}/5.</p>
-                                @endif
-                            @endif
-                        </div>
-                    @empty
-                        <p class="text-gray-500">No requests sent yet.</p>
-                    @endforelse
-                </div>
-            @endif
-
-            @if (auth()->user()->tutorProfile)
-                <div class="bg-white shadow-sm sm:rounded-lg p-6">
-                    <h3 class="font-semibold mb-4">Requests I received</h3>
-                    @forelse ($received as $request)
-                        <div class="border-t py-3 flex justify-between items-center">
+    <div class="page max-w-4xl">
+        @if (auth()->user()->hasRole('student'))
+            <section class="card">
+                <h2 class="card-title">{{ __('Requests I sent') }}</h2>
+                @forelse ($sent as $request)
+                    <div class="row space-y-3">
+                        <div class="flex flex-wrap items-start justify-between gap-2">
                             <div>
-                                <p class="font-medium">{{ $request->student->name }}</p>
-                                <p class="text-sm text-gray-500">{{ $request->subject->name ?? 'General' }} — {{ $request->message }}</p>
-                                @if ($request->isAccepted())
-                                    <p class="text-sm text-gray-600 mt-1">Contact: {{ $request->student->email }} {{ $request->student->phone }}</p>
+                                <p class="font-semibold">{{ $request->tutorProfile->user->name }}</p>
+                                <p class="text-sm text-gray-600">{{ collect([$request->subject?->label, $request->level ? __(\App\Models\TutorProfile::LEVELS[$request->level]) : null])->filter()->join(' · ') }}</p>
+                            </div>
+                            <x-status-badge :status="$request->status" />
+                        </div>
+
+                        @if ($request->isAccepted())
+                            <x-contact-details :user="$request->tutorProfile->user" />
+
+                            @if (! $request->review && ! $reviewedTutorIds->contains($request->tutor_profile_id))
+                                <form method="POST" action="{{ route('reviews.store', $request) }}" class="border border-gray-300 rounded-md p-4 grid sm:grid-cols-[9rem_1fr_auto] gap-3 items-end">
+                                    @csrf
+                                    <div>
+                                        <x-input-label for="rating-{{ $request->id }}" :value="__('Your rating')" />
+                                        <x-select id="rating-{{ $request->id }}" name="rating" class="mt-1">
+                                            @for ($i = 5; $i >= 1; $i--)
+                                                <option value="{{ $i }}">{{ str_repeat('★', $i) }}</option>
+                                            @endfor
+                                        </x-select>
+                                    </div>
+                                    <div>
+                                        <x-input-label for="comment-{{ $request->id }}" :value="__('Comment (optional)')" />
+                                        <x-text-input id="comment-{{ $request->id }}" name="comment" maxlength="1000" class="mt-1" />
+                                    </div>
+                                    <x-primary-button>{{ __('Send review') }}</x-primary-button>
+                                </form>
+                            @elseif ($request->review)
+                                <p class="text-sm text-gray-700">{{ __('Your review: :rating out of 5', ['rating' => $request->review->rating]) }}</p>
+                            @endif
+                        @endif
+                    </div>
+                @empty
+                    <div class="card-body">
+                        <p class="text-gray-600">{{ __('You have not sent any requests yet.') }}</p>
+                        <a href="{{ route('search.index') }}" class="btn btn-primary mt-3">{{ __('Find a tutor') }}</a>
+                    </div>
+                @endforelse
+            </section>
+        @endif
+
+        @if (auth()->user()->hasRole('tutor'))
+            <section class="card">
+                <h2 class="card-title">{{ __('Requests I received') }}</h2>
+                @forelse ($received as $request)
+                    <div class="row space-y-3">
+                        <div class="flex flex-wrap items-start justify-between gap-3">
+                            <div class="min-w-0">
+                                <p class="font-semibold">{{ $request->student->name }}</p>
+                                <p class="text-sm text-gray-600">{{ collect([$request->subject?->label, $request->level ? __(\App\Models\TutorProfile::LEVELS[$request->level]) : null])->filter()->join(' · ') }}</p>
+                                @if ($request->message)
+                                    <p class="mt-2 text-gray-800 break-words">{{ $request->message }}</p>
                                 @endif
                             </div>
                             @if ($request->status === 'pending')
                                 <div class="flex gap-2">
-                                    <form method="POST" action="{{ route('contact-requests.respond', $request) }}">
-                                        @csrf @method('PATCH')
-                                        <input type="hidden" name="decision" value="accepted">
-                                        <x-primary-button>Accept</x-primary-button>
-                                    </form>
-                                    <form method="POST" action="{{ route('contact-requests.respond', $request) }}">
-                                        @csrf @method('PATCH')
-                                        <input type="hidden" name="decision" value="rejected">
-                                        <x-secondary-button>Reject</x-secondary-button>
-                                    </form>
+                                    @foreach (['accepted' => 'btn-primary', 'rejected' => 'btn-secondary'] as $decision => $style)
+                                        <form method="POST" action="{{ route('contact-requests.respond', $request) }}">
+                                            @csrf @method('PATCH')
+                                            <input type="hidden" name="decision" value="{{ $decision }}">
+                                            <button class="btn {{ $style }}">{{ $decision === 'accepted' ? __('Accept') : __('Reject') }}</button>
+                                        </form>
+                                    @endforeach
                                 </div>
                             @else
-                                <span @class(['text-sm font-medium', 'text-green-600' => $request->status === 'accepted', 'text-red-600' => $request->status === 'rejected'])>{{ ucfirst($request->status) }}</span>
+                                <x-status-badge :status="$request->status" />
                             @endif
                         </div>
-                    @empty
-                        <p class="text-gray-500">No requests received yet.</p>
-                    @endforelse
-                </div>
-            @endif
-        </div>
+                        @if ($request->isAccepted())
+                            <x-contact-details :user="$request->student" />
+                        @endif
+                    </div>
+                @empty
+                    <p class="card-body text-gray-600">{{ __('You have not received any requests yet.') }}</p>
+                @endforelse
+            </section>
+        @endif
     </div>
 </x-app-layout>

@@ -9,6 +9,19 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class TutorProfile extends Model
 {
+    /** Education levels: stored value => English label (translated on screen). */
+    public const LEVELS = [
+        'primary' => 'Primary school',
+        'secondary' => 'Secondary school',
+        'high_school' => 'High school',
+        'university' => 'University',
+    ];
+
+    public const TYPES = [
+        'graduate' => 'University graduate',
+        'university_student' => 'University student',
+    ];
+
     protected $fillable = [
         'user_id',
         'city_id',

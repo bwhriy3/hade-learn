@@ -1,26 +1,36 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">Administrator Panel</h2>
+        <h1 class="page-title">{{ __('Overview') }}</h1>
     </x-slot>
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6">
-                <p class="font-semibold mb-4">Registered users by role</p>
-                <div class="grid grid-cols-3 gap-4">
-                    @foreach (['student' => 'Students / Parents', 'tutor' => 'Tutors', 'admin' => 'Administrators'] as $key => $label)
-                        <div class="border rounded-lg p-4 text-center">
-                            <div class="text-3xl font-bold text-indigo-700">{{ $counts[$key] ?? 0 }}</div>
-                            <div class="text-gray-600 mt-1">{{ $label }}</div>
-                        </div>
-                    @endforeach
-                </div>
-                <p class="mt-6 space-x-4">
-                    <a href="{{ route('admin.tutor-approvals.index') }}" class="text-indigo-600 underline">Go to tutor approvals &rarr;</a>
-                    <a href="{{ route('admin.cities.index') }}" class="text-indigo-600 underline">Manage cities &rarr;</a>
-                    <a href="{{ route('admin.subjects.index') }}" class="text-indigo-600 underline">Manage subjects &rarr;</a>
-                </p>
+    <div class="page max-w-6xl">
+        <section>
+            <h2 class="font-semibold mb-3">{{ __('Registered users') }}</h2>
+            <div class="grid sm:grid-cols-3 gap-4">
+                @foreach (['student' => __('Students and parents'), 'tutor' => __('Tutors'), 'admin' => __('Administrators')] as $key => $label)
+                    <div class="card card-body">
+                        <p class="text-sm text-gray-600">{{ $label }}</p>
+                        <p class="text-3xl font-bold mt-1">{{ $counts[$key] ?? 0 }}</p>
+                    </div>
+                @endforeach
             </div>
-        </div>
+        </section>
+
+        <section class="card">
+            <h2 class="card-title">{{ __('Management') }}</h2>
+            @foreach ([
+                ['admin.tutor-approvals.index', __('Tutor approvals'), __('Check new profiles and student documents.')],
+                ['admin.cities.index', __('Cities'), __('Add, rename or hide cities.')],
+                ['admin.subjects.index', __('Subjects'), __('Add, rename or hide subjects.')],
+            ] as [$name, $title, $text])
+                <div class="row flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <p class="font-semibold">{{ $title }}</p>
+                        <p class="text-sm text-gray-600">{{ $text }}</p>
+                    </div>
+                    <a href="{{ route($name) }}" class="btn btn-secondary">{{ __('Open') }}</a>
+                </div>
+            @endforeach
+        </section>
     </div>
 </x-app-layout>

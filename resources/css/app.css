@@ -1,3 +1,38 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer components {
+    /* Boxes */
+    .card { @apply bg-white border border-gray-400 rounded-lg; }
+    .card-title { @apply px-5 py-3 border-b border-gray-300 font-semibold text-gray-900; }
+    .card-body { @apply p-5; }
+    .row { @apply px-5 py-4 border-b border-gray-200 last:border-b-0; }
+    .page { @apply mx-auto px-4 sm:px-6 py-8 space-y-6; }
+    .page-title { @apply text-2xl font-bold text-gray-900; }
+
+    /* Buttons */
+    .btn { @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md border text-sm font-semibold text-center cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2; }
+    .btn-primary { @apply bg-indigo-700 border-indigo-700 text-white hover:bg-indigo-800; }
+    .btn-secondary { @apply bg-white border-gray-400 text-gray-800 hover:bg-gray-100; }
+    .btn-danger { @apply bg-white border-red-600 text-red-700 hover:bg-red-50; }
+
+    /* Forms */
+    .field { @apply block w-full rounded-md border-gray-400 text-sm text-gray-900 placeholder-gray-500 focus:border-indigo-600 focus:ring-indigo-600; }
+    .check { @apply rounded border-gray-400 text-indigo-700 focus:ring-indigo-600; }
+    .hint { @apply mt-1 text-sm text-gray-600; }
+
+    /* Small parts */
+    .link { @apply font-medium text-indigo-700 underline underline-offset-2 hover:text-indigo-900; }
+    .badge { @apply inline-flex items-center gap-1 px-2 py-0.5 rounded border text-xs font-semibold whitespace-nowrap; }
+    .badge-green { @apply bg-green-50 border-green-600 text-green-800; }
+    .badge-yellow { @apply bg-amber-50 border-amber-500 text-amber-900; }
+    .badge-red { @apply bg-red-50 border-red-500 text-red-800; }
+    .badge-gray { @apply bg-gray-50 border-gray-300 text-gray-700; }
+    .avatar { @apply shrink-0 inline-flex items-center justify-center rounded-full border border-indigo-200 bg-indigo-50 text-indigo-800 font-semibold; }
+}
+
+@layer utilities {
+    /* The hidden @csrf input is the first child, so space-y-* would add a gap above the first visible part. */
+    form > input[type="hidden"] + :not(input) { margin-top: 0 !important; }
+}

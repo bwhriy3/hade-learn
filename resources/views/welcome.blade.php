@@ -1,112 +1,58 @@
-<!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>{{ config('app.name', 'HADE LEARN') }}</title>
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
-    </head>
-    <body class="bg-white text-gray-900">
-        @php
-            $avatarColors = ['bg-indigo-100 text-indigo-700', 'bg-amber-100 text-amber-700', 'bg-emerald-100 text-emerald-700', 'bg-rose-100 text-rose-700'];
-            $featuredTutors = \App\Models\TutorProfile::approvedAndActive()
-                ->with(['user', 'city', 'subjects'])
-                ->orderByDesc('avg_rating')
-                ->take(3)
-                ->get();
-        @endphp
+@php
+    $cities = \App\Models\City::options();
+    $featuredTutors = \App\Models\TutorProfile::approvedAndActive()
+        ->with(['user', 'city', 'subjects'])
+        ->orderByDesc('avg_rating')
+        ->take(3)
+        ->get();
+@endphp
 
-        <header class="bg-white border-b">
-            <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
-                <a href="{{ url('/') }}" class="flex items-center gap-2">
-                    <x-hade-logo class="w-8 h-8" />
-                    <span class="text-lg font-bold tracking-tight text-indigo-900">HADE LEARN</span>
-                </a>
-                <nav class="hidden sm:flex items-center gap-6 text-sm text-gray-600">
-                    <a href="{{ route('search.index') }}" class="hover:text-gray-900">Explore tutors</a>
-                    <a href="#how-it-works" class="hover:text-gray-900">How it works</a>
-                </nav>
-                <div class="flex items-center gap-4 text-sm">
-                    @auth
-                        <a href="{{ route('dashboard') }}" class="inline-flex items-center px-4 py-2 bg-indigo-700 text-white rounded-md text-sm font-semibold hover:bg-indigo-800">Dashboard</a>
-                    @else
-                        <a href="{{ route('login') }}" class="text-gray-600 hover:text-gray-900">Log in</a>
-                        <a href="{{ route('register') }}" class="inline-flex items-center px-4 py-2 bg-indigo-700 text-white rounded-md text-sm font-semibold hover:bg-indigo-800">Join HADE</a>
-                    @endauth
-                </div>
-            </div>
-        </header>
+<x-app-layout>
+    <section class="bg-white border-b border-gray-300">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-12 lg:py-16">
+            <h1 class="max-w-2xl text-3xl md:text-5xl font-bold leading-tight text-gray-900">{{ __('Find a private tutor in your city') }}</h1>
+            <p class="max-w-2xl text-gray-700 mt-4 text-lg">{{ __('Compare prices, reviews and verified profiles. Your phone number is shared only after a request is accepted.') }}</p>
 
-        <section class="bg-gray-50">
-            <div class="max-w-6xl mx-auto px-6 py-16 grid md:grid-cols-2 gap-12 items-center">
+            <form method="GET" action="{{ route('search.index') }}" class="mt-8 border border-gray-400 rounded-lg bg-gray-50 p-4 grid sm:grid-cols-3 gap-4 items-end">
                 <div>
-                    <p class="text-indigo-700 font-semibold text-xs tracking-wider uppercase">A local tutoring community</p>
-                    <h1 class="text-4xl md:text-5xl font-bold mt-3 leading-tight text-gray-900">
-                        Find a trusted tutor in your city.
-                    </h1>
-                    <p class="text-gray-600 mt-4 text-lg">
-                        Personal lessons, local insight and the right support for your next step — all in one place.
-                    </p>
-
-                    <form method="GET" action="{{ route('search.index') }}" class="bg-white shadow-sm rounded-xl p-3 mt-8 flex flex-col sm:flex-row gap-2">
-                        <select name="city_id" class="flex-1 border-0 bg-transparent text-sm focus:ring-0 px-2 py-2">
-                            <option value="">City</option>
-                            @foreach (\App\Models\City::where('is_active', true)->orderBy('name')->get() as $city)
-                                <option value="{{ $city->id }}">{{ $city->name }}</option>
-                            @endforeach
-                        </select>
-                        <div class="hidden sm:block w-px bg-gray-200"></div>
-                        <select name="subject_id" class="flex-1 border-0 bg-transparent text-sm focus:ring-0 px-2 py-2">
-                            <option value="">Subject</option>
-                            @foreach (\App\Models\Subject::where('is_active', true)->orderBy('name')->get() as $subject)
-                                <option value="{{ $subject->id }}">{{ $subject->name }}</option>
-                            @endforeach
-                        </select>
-                        <button type="submit" class="inline-flex justify-center items-center px-6 py-2.5 bg-amber-500 text-white rounded-lg text-sm font-semibold hover:bg-amber-600 whitespace-nowrap">
-                            Find a tutor
-                        </button>
-                    </form>
+                    <x-input-label for="city_id" :value="__('City')" />
+                    <x-select id="city_id" name="city_id" class="mt-1">
+                        <option value="">{{ __('All cities') }}</option>
+                        @foreach ($cities as $city)
+                            <option value="{{ $city->id }}">{{ $city->label }}</option>
+                        @endforeach
+                    </x-select>
                 </div>
-
-                <div class="relative">
-                    <div class="aspect-[4/3] rounded-2xl bg-gradient-to-br from-indigo-700 to-indigo-900 flex items-center justify-center">
-                        <x-hade-logo class="w-24 h-24" light />
-                    </div>
-                    <div class="absolute -bottom-6 left-6 right-6 sm:right-auto sm:w-72 bg-white rounded-xl shadow-lg p-4">
-                        <p class="text-xs font-semibold text-indigo-700 uppercase tracking-wide">A little local encouragement</p>
-                        <div class="flex items-center justify-between mt-1">
-                            <p class="font-medium text-gray-900">&ldquo;Maths finally makes sense.&rdquo;</p>
-                            <span class="shrink-0 ml-2 text-xs font-semibold bg-amber-100 text-amber-700 rounded-full px-2 py-0.5">4.9 ★</span>
-                        </div>
-                    </div>
+                <div>
+                    <x-input-label for="subject" :value="__('Subject')" />
+                    <x-text-input type="search" id="subject" name="subject" maxlength="60" autocomplete="off" class="mt-1" :placeholder="__('For example: Mathematics')" />
                 </div>
-            </div>
-        </section>
+                <x-primary-button>{{ __('Search') }}</x-primary-button>
+            </form>
+        </div>
+    </section>
 
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10 space-y-10">
         @if ($featuredTutors->isNotEmpty())
-            <section class="max-w-6xl mx-auto px-6 py-16">
-                <div class="flex items-end justify-between mb-6">
-                    <div>
-                        <h2 class="text-2xl font-bold text-gray-900">Good people, great teachers.</h2>
-                        <p class="text-gray-500 text-sm mt-1">A few of the local tutors families are learning with.</p>
-                    </div>
-                    <a href="{{ route('search.index') }}" class="text-sm font-semibold text-indigo-700 hover:text-indigo-900 whitespace-nowrap">See all tutors &rarr;</a>
+            <section>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <h2 class="text-xl font-bold">{{ __('Highest rated tutors') }}</h2>
+                    <a href="{{ route('search.index') }}" class="link text-sm">{{ __('See all tutors') }}</a>
                 </div>
-                <div class="grid sm:grid-cols-3 gap-4">
-                    @foreach ($featuredTutors as $i => $tutor)
-                        <a href="{{ route('tutors.show', $tutor) }}" class="bg-gray-50 hover:bg-gray-100 rounded-lg p-4 flex items-center gap-3 transition">
-                            <span class="shrink-0 w-12 h-12 rounded-full flex items-center justify-center font-semibold {{ $avatarColors[$i % count($avatarColors)] }}">
-                                {{ collect(explode(' ', $tutor->user->name))->map(fn ($p) => mb_substr($p, 0, 1))->take(2)->join('') }}
-                            </span>
-                            <div class="min-w-0">
-                                <div class="flex items-center gap-2">
-                                    <p class="font-semibold text-gray-900 truncate">{{ $tutor->user->name }}</p>
-                                    @if ($tutor->isVerified())
-                                        <span class="shrink-0 bg-green-100 text-green-800 text-[11px] font-semibold px-1.5 py-0.5 rounded">Verified</span>
-                                    @endif
+                <div class="grid md:grid-cols-3 gap-4">
+                    @foreach ($featuredTutors as $tutor)
+                        <a href="{{ route('tutors.show', $tutor) }}" class="card p-4 hover:border-indigo-600 transition-colors">
+                            <div class="flex items-center gap-3">
+                                <x-avatar :name="$tutor->user->name" class="w-12 h-12" />
+                                <div class="min-w-0">
+                                    <p class="font-semibold truncate">{{ $tutor->user->name }}</p>
+                                    <p class="text-sm text-gray-600">{{ $tutor->city->label }}</p>
                                 </div>
-                                <p class="text-sm text-gray-500 truncate">{{ $tutor->subjects->first()?->name }} · {{ $tutor->city->name }}</p>
-                                <p class="text-sm font-medium text-gray-700">{{ number_format($tutor->hourly_price, 0) }} TL/hr</p>
+                            </div>
+                            <p class="mt-3 text-sm text-gray-700">{{ $tutor->subjects->map->label->join(', ') }}</p>
+                            <div class="mt-3 pt-3 border-t border-gray-200 flex flex-wrap justify-between gap-2 text-sm">
+                                <x-rating :tutor="$tutor" />
+                                <span class="font-semibold">{{ __(':price TL / hour', ['price' => number_format($tutor->hourly_price, 0)]) }}</span>
                             </div>
                         </a>
                     @endforeach
@@ -114,37 +60,30 @@
             </section>
         @endif
 
-        <section id="how-it-works" class="bg-gray-50">
-            <div class="max-w-6xl mx-auto px-6 py-16">
-                <h2 class="text-2xl font-bold text-gray-900 mb-8">A simpler way to find support</h2>
-                <div class="grid sm:grid-cols-3 gap-6">
-                    <div class="bg-white rounded-lg shadow-sm p-6">
-                        <span class="inline-flex w-7 h-7 items-center justify-center rounded-full bg-indigo-100 text-indigo-700 text-sm font-semibold">1</span>
-                        <h3 class="font-semibold mt-3">Search</h3>
-                        <p class="text-sm text-gray-500 mt-1">Choose a city and subject that fit your learning goals.</p>
-                    </div>
-                    <div class="bg-white rounded-lg shadow-sm p-6">
-                        <span class="inline-flex w-7 h-7 items-center justify-center rounded-full bg-indigo-100 text-indigo-700 text-sm font-semibold">2</span>
-                        <h3 class="font-semibold mt-3">Request</h3>
-                        <p class="text-sm text-gray-500 mt-1">Ask a tutor to connect. You only share contact details after acceptance.</p>
-                    </div>
-                    <div class="bg-white rounded-lg shadow-sm p-6">
-                        <span class="inline-flex w-7 h-7 items-center justify-center rounded-full bg-indigo-100 text-indigo-700 text-sm font-semibold">3</span>
-                        <h3 class="font-semibold mt-3">Learn</h3>
-                        <p class="text-sm text-gray-500 mt-1">Meet locally, set your pace and make steady progress.</p>
-                    </div>
-                </div>
-            </div>
+        <section>
+            <h2 id="how-it-works" class="text-xl font-bold mb-4">{{ __('How it works') }}</h2>
+            <ol class="card grid md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-gray-300">
+                @foreach ([
+                    [__('Search'), __('Choose your city, subject and budget.')],
+                    [__('Send a request'), __('Open a profile and ask the tutor for a lesson.')],
+                    [__('Get in touch'), __('When the tutor accepts, you both see the phone number and email.')],
+                ] as $i => [$title, $text])
+                    <li class="p-5">
+                        <h3 class="font-semibold">{{ $i + 1 }}. {{ $title }}</h3>
+                        <p class="mt-1 text-sm text-gray-700">{{ $text }}</p>
+                    </li>
+                @endforeach
+            </ol>
         </section>
 
-        <footer class="border-t">
-            <div class="max-w-6xl mx-auto px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-sm text-gray-500">
-                <span class="flex items-center gap-1.5">
-                    <svg class="w-4 h-4 text-green-600" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd"/></svg>
-                    Local team reviews every tutor
-                </span>
-                <span>Nicosia · Kyrenia · Famagusta · Morphou</span>
-            </div>
-        </footer>
-    </body>
-</html>
+        @guest
+            <section class="card p-5 flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <h2 class="font-semibold">{{ __('Do you want to teach?') }}</h2>
+                    <p class="text-sm text-gray-700 mt-1">{{ __('University students and graduates can create a tutor profile for free.') }}</p>
+                </div>
+                <a href="{{ route('register', ['role' => 'tutor']) }}" class="btn btn-secondary">{{ __('Register as a tutor') }}</a>
+            </section>
+        @endguest
+    </div>
+</x-app-layout>

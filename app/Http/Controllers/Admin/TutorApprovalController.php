@@ -26,7 +26,9 @@ class TutorApprovalController extends Controller
         if ($tutorProfile->tutor_type === 'university_student') {
             $hasDocument = $tutorProfile->documents()->whereIn('status', ['pending', 'approved'])->exists();
 
-            abort_if(! $hasDocument, 422, 'This tutor has not uploaded a student document.');
+            if (! $hasDocument) {
+                return back()->withErrors(['form' => __('This tutor has not uploaded a student document, so the profile cannot be approved yet.')]);
+            }
         }
 
         $tutorProfile->update([
@@ -36,7 +38,7 @@ class TutorApprovalController extends Controller
             'rejection_reason' => null,
         ]);
 
-        return back()->with('status', "Profile for {$tutorProfile->user->name} approved.");
+        return back()->with('status', __('The profile of :name was approved.', ['name' => $tutorProfile->user->name]));
     }
 
     public function rejectProfile(Request $request, TutorProfile $tutorProfile): RedirectResponse
@@ -45,7 +47,7 @@ class TutorApprovalController extends Controller
 
         $tutorProfile->update(['status' => 'rejected', 'rejection_reason' => $data['rejection_reason']]);
 
-        return back()->with('status', "Profile for {$tutorProfile->user->name} rejected.");
+        return back()->with('status', __('The profile of :name was rejected.', ['name' => $tutorProfile->user->name]));
     }
 
     /** Streams the uploaded file so an admin can inspect it before approving (documents live on the private disk). */
@@ -71,7 +73,7 @@ class TutorApprovalController extends Controller
             'reviewed_at' => now(),
         ]);
 
-        return back()->with('status', 'Document approved.');
+        return back()->with('status', __('Document approved.'));
     }
 
     public function rejectDocument(Request $request, Document $document): RedirectResponse
@@ -85,6 +87,6 @@ class TutorApprovalController extends Controller
             'admin_note' => $data['admin_note'],
         ]);
 
-        return back()->with('status', 'Document rejected.');
+        return back()->with('status', __('Document rejected.'));
     }
 }

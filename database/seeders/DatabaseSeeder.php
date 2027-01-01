@@ -26,15 +26,15 @@ class DatabaseSeeder extends Seeder
             ['name' => 'HADE LEARN Admin', 'role' => 'admin', 'password' => Hash::make(env('SEED_ADMIN_PASSWORD')), 'email_verified_at' => now()]
         );
 
-        $cities = collect(['Lefkoşa', 'Girne', 'Gazimağusa', 'Güzelyurt', 'İskele', 'Lefke'])
+        $cities = collect(['Nicosia', 'Kyrenia', 'Famagusta', 'Güzelyurt', 'Iskele', 'Lefke'])
             ->map(fn ($name) => City::updateOrCreate(['name' => $name]));
 
-        $subjects = collect(['Matematik', 'Fizik', 'Kimya', 'İngilizce', 'Türkçe', 'Biyoloji'])
+        $subjects = collect(['Mathematics', 'Physics', 'Chemistry', 'English', 'Turkish', 'Biology'])
             ->map(fn ($name) => Subject::updateOrCreate(['name' => $name]));
 
         $student = User::updateOrCreate(
             ['email' => 'student@hadelearn.test'],
-            ['name' => 'Ayşe Demir', 'role' => 'student', 'city_id' => $cities[0]->id, 'phone' => '0533 000 0001', 'password' => Hash::make(env('SEED_DEMO_PASSWORD')), 'email_verified_at' => now()]
+            ['name' => 'Ayşe Demir', 'role' => 'student', 'city_id' => $cities[0]->id, 'phone' => '+905330000001', 'password' => Hash::make(env('SEED_DEMO_PASSWORD')), 'email_verified_at' => now()]
         );
 
         // [name, email, type, city index, price, target average, number of reviews, [subject index => level]]
@@ -43,6 +43,13 @@ class DatabaseSeeder extends Seeder
             ['Zeynep Arslan', 'zeynep.tutor@hadelearn.test', 'university_student', 0, 250, 4.2, 5, [0 => 'secondary', 3 => 'secondary']],
             ['Can Öztürk', 'can.tutor@hadelearn.test', 'graduate', 1, 600, 3.6, 8, [1 => 'university', 2 => 'high_school']],
             ['Elif Yıldız', 'elif.tutor@hadelearn.test', 'university_student', 0, 300, 4.9, 20, [3 => 'secondary', 5 => 'high_school']],
+        ];
+
+        $bios = [
+            'Mehmet Kaya' => 'I teach maths and physics to high school students. We start with the topics you find difficult, then solve exam questions together.',
+            'Zeynep Arslan' => 'I am a university student. I help secondary school students with maths and English homework and prepare short exercises for every lesson.',
+            'Can Öztürk' => 'I teach physics and chemistry for the university entrance exam and first-year university courses. Lessons are based on past exam questions.',
+            'Elif Yıldız' => 'I am a university student. I teach English and biology with simple examples and a short review at the end of each lesson.',
         ];
 
         $comments = [
@@ -69,7 +76,7 @@ class DatabaseSeeder extends Seeder
         foreach ($tutorSeeds as $i => [$name, $email, $type, $cityIndex, $price, $targetAvg, $reviewCount, $subjectLevels]) {
             $tutorUser = User::updateOrCreate(
                 ['email' => $email],
-                ['name' => $name, 'role' => 'tutor', 'city_id' => $cities[$cityIndex]->id, 'phone' => '0542 000 000'.($i + 1), 'password' => Hash::make(env('SEED_DEMO_PASSWORD')), 'email_verified_at' => now()]
+                ['name' => $name, 'role' => 'tutor', 'city_id' => $cities[$cityIndex]->id, 'phone' => '+90542000000'.($i + 1), 'password' => Hash::make(env('SEED_DEMO_PASSWORD')), 'email_verified_at' => now()]
             );
 
             $profile = TutorProfile::updateOrCreate(
@@ -77,7 +84,7 @@ class DatabaseSeeder extends Seeder
                 [
                     'city_id' => $cities[$cityIndex]->id,
                     'tutor_type' => $type,
-                    'bio' => "{$name}, {$price} TL/saat özel ders veriyor.",
+                    'bio' => $bios[$name],
                     'hourly_price' => $price,
                     'status' => 'approved',
                     'is_active' => true,

@@ -6,8 +6,12 @@ use App\Models\City;
 use App\Models\Document;
 use App\Models\Subject;
 use App\Models\TutorProfile;
+use App\Models\User;
+use App\Support\PhoneNumber;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 /**
@@ -18,12 +22,15 @@ use Illuminate\View\View;
 class TutorProfileController extends Controller
 {
     /** Public tutor profile page, without contact details (FR-14). */
-    public function show(TutorProfile $tutorProfile): View
+    public function show(Request $request, TutorProfile $tutorProfile): View
     {
         abort_unless($tutorProfile->status === 'approved' && $tutorProfile->is_active, 404);
 
         return view('tutor.show', [
             'tutor' => $tutorProfile->load(['user', 'city', 'subjects', 'reviews.student']),
+            // Shown instead of the form while the student waits for an answer.
+            'hasPendingRequest' => (bool) $request->user()?->contactRequestsSent()
+                ->where('tutor_profile_id', $tutorProfile->id)->where('status', 'pending')->exists(),
         ]);
     }
 
@@ -33,22 +40,24 @@ class TutorProfileController extends Controller
 
         return view('tutor.profile', [
             'profile' => $profile,
-            'cities' => City::where('is_active', true)->orderBy('name')->get(),
-            'subjects' => Subject::where('is_active', true)->orderBy('name')->get(),
+            'cities' => City::options(),
+            'subjects' => Subject::options(),
         ]);
     }
 
     public function update(Request $request): RedirectResponse
     {
+        $request->merge(['phone' => PhoneNumber::normalize($request->string('phone'))]);
+
         $data = $request->validate([
             'city_id' => ['required', 'exists:cities,id'],
             // Stored on the user; revealed to the student only after the tutor accepts a request.
-            'phone' => ['required', 'string', 'max:20', 'regex:/^[0-9 +()\-]{7,20}$/'],
+            'phone' => ['required', 'string', 'regex:'.PhoneNumber::PATTERN, Rule::unique(User::class)->ignore($request->user()->id)],
             'tutor_type' => ['required', 'in:graduate,university_student'],
             'bio' => ['required', 'string', 'max:2000'],
             'university' => ['nullable', 'string', 'max:150'],
             'department' => ['nullable', 'string', 'max:150'],
-            'hourly_price' => ['required', 'numeric', 'min:0', 'max:99999'],
+            'hourly_price' => ['required', 'numeric', 'min:1', 'max:99999'],
             'travels_other_cities' => ['sometimes', 'boolean'],
             'home_lessons' => ['sometimes', 'boolean'],
             'subjects' => ['required', 'array', 'min:1'],
@@ -80,6 +89,9 @@ class TutorProfileController extends Controller
         ]);
 
         if ($request->hasFile('cv')) {
+            if ($profile->cv_path) {
+                Storage::disk('local')->delete($profile->cv_path);
+            }
             $profile->cv_path = $request->file('cv')->store('tutor-cvs', 'local');
         }
 
@@ -106,6 +118,6 @@ class TutorProfileController extends Controller
         }
 
         return redirect()->route('tutor.profile.edit')
-            ->with('status', 'Profile saved. It will be reviewed by an administrator before it appears in search results.');
+            ->with('status', __('Profile saved. An administrator will check it before it appears in the search results.'));
     }
 }

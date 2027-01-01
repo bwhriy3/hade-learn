@@ -22,7 +22,7 @@ class SubjectController extends Controller
 
         Subject::create($data);
 
-        return back()->with('status', 'Subject added.');
+        return back()->with('status', __('Subject added.'));
     }
 
     public function update(Request $request, Subject $subject): RedirectResponse
@@ -37,13 +37,17 @@ class SubjectController extends Controller
             'is_active' => $request->boolean('is_active'),
         ]);
 
-        return back()->with('status', 'Subject updated.');
+        return back()->with('status', __('Subject updated.'));
     }
 
     public function destroy(Subject $subject): RedirectResponse
     {
+        if ($subject->tutorProfiles()->exists()) {
+            return back()->withErrors(['form' => __('This subject is used by tutors, so it cannot be deleted. You can make it inactive instead.')]);
+        }
+
         $subject->delete();
 
-        return back()->with('status', 'Subject removed.');
+        return back()->with('status', __('Subject removed.'));
     }
 }

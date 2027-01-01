@@ -7,6 +7,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class ProfileController extends Controller
@@ -50,7 +51,12 @@ class ProfileController extends Controller
 
         Auth::logout();
 
+        // The database removes the related rows; the uploaded files are deleted here.
+        $profile = $user->tutorProfile;
+        $files = $profile ? $profile->documents->pluck('file_path')->push($profile->cv_path)->filter()->all() : [];
+
         $user->delete();
+        Storage::disk('local')->delete($files);
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();

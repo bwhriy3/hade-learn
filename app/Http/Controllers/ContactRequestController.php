@@ -21,19 +21,23 @@ class ContactRequestController extends Controller
         $user = $request->user();
 
         $sent = $user->hasRole('student')
-            ? $user->contactRequestsSent()->with(['tutorProfile.user', 'subject'])->latest()->get()
+            ? $user->contactRequestsSent()->with(['tutorProfile.user', 'subject', 'review'])->latest()->get()
             : collect();
 
         $received = $user->tutorProfile
             ? $user->tutorProfile->contactRequests()->with(['student', 'subject'])->latest()->get()
             : collect();
 
-        return view('contact-requests.index', compact('sent', 'received'));
+        // One review per tutor (FR-18): hide the form on a second request to the same tutor.
+        $reviewedTutorIds = $user->reviewsGiven()->pluck('tutor_profile_id');
+
+        return view('contact-requests.index', compact('sent', 'received', 'reviewedTutorIds'));
     }
 
     public function store(Request $request, TutorProfile $tutorProfile, MatchingService $matching): RedirectResponse
     {
         abort_if(! $request->user()->hasRole('student'), 403);
+        abort_unless($tutorProfile->status === 'approved' && $tutorProfile->is_active, 404);
 
         $data = $request->validate([
             'subject_id' => ['nullable', 'exists:subjects,id'],
@@ -44,18 +48,14 @@ class ContactRequestController extends Controller
         $student = $request->user();
 
         // BR-04: at most five pending requests at once.
-        abort_if(
-            $student->contactRequestsSent()->where('status', 'pending')->count() >= 5,
-            422,
-            'You can have at most 5 pending requests.'
-        );
+        if ($student->contactRequestsSent()->where('status', 'pending')->count() >= 5) {
+            return back()->withErrors(['form' => __('You can have at most 5 pending requests.')]);
+        }
 
         // BR-05: cannot send a new request to a tutor while an earlier one is still pending.
-        abort_if(
-            $student->contactRequestsSent()->where('tutor_profile_id', $tutorProfile->id)->where('status', 'pending')->exists(),
-            422,
-            'You already have a pending request with this tutor.'
-        );
+        if ($student->contactRequestsSent()->where('tutor_profile_id', $tutorProfile->id)->where('status', 'pending')->exists()) {
+            return back()->withErrors(['form' => __('You already have a pending request with this tutor.')]);
+        }
 
         $score = $matching->rank(collect([$tutorProfile]), $student->city_id)->first();
 
@@ -71,7 +71,7 @@ class ContactRequestController extends Controller
             'composite_score' => $score['score'],
         ]);
 
-        return back()->with('status', 'Contact request sent. You will be notified once the tutor responds.');
+        return back()->with('status', __('Your request was sent. You can follow the answer on the Contact requests page.'));
     }
 
     public function respond(Request $request, ContactRequest $contactRequest): RedirectResponse
@@ -86,6 +86,8 @@ class ContactRequestController extends Controller
             'responded_at' => now(),
         ]);
 
-        return back()->with('status', 'Response saved.');
+        return back()->with('status', $data['decision'] === 'accepted'
+            ? __('Request accepted. You can now see the contact details of the student.')
+            : __('Request rejected.'));
     }
 }

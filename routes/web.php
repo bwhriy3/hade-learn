@@ -11,9 +11,15 @@ use App\Http\Controllers\SearchController;
 use App\Http\Controllers\TutorProfileController;
 use Illuminate\Support\Facades\Route;
 
+// Language switcher (English, Turkish, Russian)
+Route::get('/language/{locale}', \App\Http\Controllers\LocaleController::class)->name('locale');
+
 Route::get('/', function () {
     return view('welcome');
 });
+
+Route::view('/terms', 'legal.show', ['page' => 'terms'])->name('terms');
+Route::view('/privacy', 'legal.show', ['page' => 'privacy'])->name('privacy');
 
 Route::get('/dashboard', DashboardController::class)->middleware(['auth', 'verified'])->name('dashboard');
 
@@ -47,7 +53,10 @@ Route::middleware('auth')->group(function () {
 
 // Administrator area (FR-05, FR-44): only users with the admin role
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
-    Route::get('/', function () {
+    // Language switcher (English, Turkish, Russian)
+Route::get('/language/{locale}', \App\Http\Controllers\LocaleController::class)->name('locale');
+
+Route::get('/', function () {
         return view('admin.index', [
             'counts' => \App\Models\User::selectRaw('role, count(*) as total')->groupBy('role')->pluck('total', 'role'),
         ]);

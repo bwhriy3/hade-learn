@@ -1,48 +1,50 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">Tutor Dashboard</h2>
+        <h1 class="page-title">{{ __('Hello, :name', ['name' => auth()->user()->name]) }}</h1>
     </x-slot>
 
-    <div class="py-12">
-        <div class="max-w-5xl mx-auto sm:px-6 lg:px-8 space-y-6">
-
-            @if (! $profile)
-                <div class="bg-yellow-50 border border-yellow-200 text-yellow-800 rounded-md p-4">
-                    You haven't created your tutor profile yet.
-                    <a href="{{ route('tutor.profile.edit') }}" class="underline font-medium">Create it now</a> so students can find you.
+    <div class="page max-w-6xl">
+        @if (! $profile)
+            <div class="card card-body flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <h2 class="font-semibold">{{ __('You do not have a tutor profile yet') }}</h2>
+                    <p class="hint">{{ __('Students can find you after you create it and an administrator approves it.') }}</p>
                 </div>
-            @else
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <div class="bg-white shadow-sm sm:rounded-lg p-5">
-                        <p class="text-sm text-gray-500">Profile status</p>
-                        <p @class([
-                            'text-2xl font-bold mt-1',
-                            'text-green-600' => $profile->status === 'approved',
-                            'text-yellow-600' => $profile->status === 'pending',
-                            'text-red-600' => $profile->status === 'rejected',
-                        ])>{{ ucfirst($profile->status) }}</p>
-                        @if ($profile->isVerified())
-                            <span class="inline-block mt-1 bg-green-100 text-green-800 text-xs font-semibold px-2 py-1 rounded">Verified</span>
+                <a href="{{ route('tutor.profile.edit') }}" class="btn btn-primary">{{ __('Create my profile') }}</a>
+            </div>
+        @else
+            @if ($profile->status !== 'approved')
+                <div @class(['rounded-md border px-4 py-3', 'border-amber-500 bg-amber-50 text-amber-900' => $profile->status === 'pending', 'border-red-500 bg-red-50 text-red-900' => $profile->status === 'rejected'])>
+                    @if ($profile->status === 'pending')
+                        {{ __('An administrator is checking your profile. Students cannot see it yet.') }}
+                        @if ($profile->tutor_type === 'university_student' && ! $profile->documents->whereIn('status', ['pending', 'approved'])->count())
+                            <strong>{{ __('Your student document is missing. Please upload it.') }}</strong>
                         @endif
-                    </div>
-                    <div class="bg-white shadow-sm sm:rounded-lg p-5">
-                        <p class="text-sm text-gray-500">Pending contact requests</p>
-                        <p class="text-2xl font-bold mt-1">{{ $pendingRequests }}</p>
-                    </div>
-                    <div class="bg-white shadow-sm sm:rounded-lg p-5">
-                        <p class="text-sm text-gray-500">Rating</p>
-                        <p class="text-2xl font-bold mt-1">⭐ {{ number_format($profile->avg_rating, 1) }} <span class="text-sm font-normal text-gray-500">({{ $profile->review_count }})</span></p>
-                    </div>
-                </div>
-
-                <div class="bg-white shadow-sm sm:rounded-lg p-6 flex justify-between items-center">
-                    <p class="text-gray-600">Keep your profile up to date and respond to requests quickly.</p>
-                    <div class="flex gap-3">
-                        <a href="{{ route('tutor.profile.edit') }}" class="text-indigo-600 underline">Edit profile</a>
-                        <a href="{{ route('contact-requests.index') }}" class="text-indigo-600 underline">View requests</a>
-                    </div>
+                    @else
+                        {{ __('Your profile was rejected.') }} {{ __('Reason: :reason', ['reason' => $profile->rejection_reason]) }}
+                    @endif
                 </div>
             @endif
-        </div>
+
+            <div class="grid sm:grid-cols-3 gap-4">
+                <div class="card card-body flex flex-col items-start gap-2">
+                    <h2 class="text-sm text-gray-600">{{ __('Profile status') }}</h2>
+                    <x-status-badge :status="$profile->status" class="!text-sm" />
+                    <a href="{{ route('tutor.profile.edit') }}" class="link text-sm mt-auto">{{ __('Edit profile') }}</a>
+                </div>
+                <div class="card card-body flex flex-col items-start gap-2">
+                    <h2 class="text-sm text-gray-600">{{ __('Requests waiting for your answer') }}</h2>
+                    <p class="text-2xl font-bold">{{ $pendingRequests }}</p>
+                    <a href="{{ route('contact-requests.index') }}" class="link text-sm mt-auto">{{ __('See all requests') }}</a>
+                </div>
+                <div class="card card-body flex flex-col items-start gap-2">
+                    <h2 class="text-sm text-gray-600">{{ __('Rating') }}</h2>
+                    <x-rating :tutor="$profile" class="text-lg" />
+                    @if ($profile->status === 'approved' && $profile->is_active)
+                        <a href="{{ route('tutors.show', $profile) }}" class="link text-sm mt-auto">{{ __('See my public profile') }}</a>
+                    @endif
+                </div>
+            </div>
+        @endif
     </div>
 </x-app-layout>

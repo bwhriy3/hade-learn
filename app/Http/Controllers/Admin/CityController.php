@@ -18,17 +18,17 @@ class CityController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $data = $request->validate(['name' => ['required', 'string', 'max:80', 'unique:cities,name']]);
+        $data = $request->validate(['name' => ['required', 'string', 'max:60', 'unique:cities,name']]);
 
         City::create($data);
 
-        return back()->with('status', 'City added.');
+        return back()->with('status', __('City added.'));
     }
 
     public function update(Request $request, City $city): RedirectResponse
     {
         $data = $request->validate([
-            'name' => ['required', 'string', 'max:80', 'unique:cities,name,'.$city->id],
+            'name' => ['required', 'string', 'max:60', 'unique:cities,name,'.$city->id],
             'is_active' => ['sometimes', 'boolean'],
         ]);
 
@@ -37,13 +37,17 @@ class CityController extends Controller
             'is_active' => $request->boolean('is_active'),
         ]);
 
-        return back()->with('status', 'City updated.');
+        return back()->with('status', __('City updated.'));
     }
 
     public function destroy(City $city): RedirectResponse
     {
+        if ($city->tutorProfiles()->exists()) {
+            return back()->withErrors(['form' => __('This city is used by tutors, so it cannot be deleted. You can make it inactive instead.')]);
+        }
+
         $city->delete();
 
-        return back()->with('status', 'City removed.');
+        return back()->with('status', __('City removed.'));
     }
 }

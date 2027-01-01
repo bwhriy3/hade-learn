@@ -18,7 +18,7 @@ class ReviewController extends Controller
         if (Review::where('student_id', $request->user()->id)
             ->where('tutor_profile_id', $contactRequest->tutor_profile_id)
             ->exists()) {
-            return back()->withErrors(['review' => 'You have already reviewed this tutor.']);
+            return back()->withErrors(['form' => __('You have already reviewed this tutor.')]);
         }
 
         $data = $request->validate([
@@ -40,6 +40,6 @@ class ReviewController extends Controller
 
         $profile->update(['review_count' => $newCount, 'avg_rating' => round($newAvg, 2)]);
 
-        return back()->with('status', 'Thank you for your review.');
+        return back()->with('status', __('Thank you for your review.'));
     }
 }

@@ -1,114 +1,115 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">Find a tutor</h2>
+        <h1 class="page-title">{{ $city ? __('Tutors: :city', ['city' => $city->label]) : __('Find a tutor') }}</h1>
     </x-slot>
 
-    <div class="py-12">
-        <div class="max-w-6xl mx-auto sm:px-6 lg:px-8 space-y-6">
+    <div class="page max-w-6xl lg:grid lg:grid-cols-[17rem_1fr] lg:gap-6 lg:space-y-0 items-start">
+        <form method="GET" class="card">
+            <h2 class="card-title">{{ __('Filters') }}</h2>
+            <div class="card-body grid sm:grid-cols-2 lg:grid-cols-1 gap-4">
+                <div>
+                    <x-input-label for="city_id" :value="__('City')" />
+                    <x-select id="city_id" name="city_id" class="mt-1">
+                        <option value="">{{ __('All cities') }}</option>
+                        @foreach ($cities as $city)
+                            <option value="{{ $city->id }}" @selected(($filters['city_id'] ?? null) == $city->id)>{{ $city->label }}</option>
+                        @endforeach
+                    </x-select>
+                </div>
+                <div>
+                    <x-input-label for="subject" :value="__('Subject')" />
+                    <x-text-input type="search" id="subject" name="subject" maxlength="60" autocomplete="off" class="mt-1" :placeholder="__('For example: Mathematics')" :value="$subjectText"/>
+                </div>
+                <div>
+                    <x-input-label for="level" :value="__('Level')" />
+                    <x-select id="level" name="level" class="mt-1">
+                        <option value="">{{ __('All levels') }}</option>
+                        <x-level-options :selected="$filters['level'] ?? null" />
+                    </x-select>
+                </div>
+                <div>
+                    <x-input-label for="tutor_type" :value="__('Tutor type')" />
+                    <x-select id="tutor_type" name="tutor_type" class="mt-1">
+                        <option value="">{{ __('All tutors') }}</option>
+                        @foreach (\App\Models\TutorProfile::TYPES as $value => $label)
+                            <option value="{{ $value }}" @selected(($filters['tutor_type'] ?? null) === $value)>{{ __($label) }}</option>
+                        @endforeach
+                    </x-select>
+                </div>
+                <div>
+                    <x-input-label for="max_price" :value="__('Your budget (TL per hour)')" />
+                    <x-text-input type="number" min="1" max="99999" id="max_price" name="max_price" class="mt-1" :value="$filters['max_price'] ?? ''" />
+                </div>
+                <div class="flex lg:flex-col gap-2 items-end lg:items-stretch">
+                    <x-primary-button class="flex-1">{{ __('Search') }}</x-primary-button>
+                    <a href="{{ route('search.index') }}" class="btn btn-secondary">{{ __('Clear filters') }}</a>
+                </div>
+            </div>
+        </form>
 
-            @if (session('status'))
-                <div class="bg-green-50 border border-green-200 text-green-800 rounded-md p-4">{{ session('status') }}</div>
+        <section class="space-y-4">
+            @if ($showsOtherCities)
+                <p class="rounded-md border border-amber-500 bg-amber-50 text-amber-900 px-4 py-3">{{ __('There is no suitable tutor in this city yet. These tutors are in other cities.') }}</p>
             @endif
 
-            <form method="GET" class="bg-white shadow-sm sm:rounded-lg p-4 grid grid-cols-2 md:grid-cols-5 gap-3 items-end">
-                <div>
-                    <x-input-label value="City" />
-                    <select name="city_id" class="block mt-1 w-full border-gray-300 rounded-md shadow-sm">
-                        <option value="">Any</option>
-                        @foreach ($cities as $city)
-                            <option value="{{ $city->id }}" @selected(($filters['city_id'] ?? null) == $city->id)>{{ $city->name }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div>
-                    <x-input-label value="Subject" />
-                    <select name="subject_id" class="block mt-1 w-full border-gray-300 rounded-md shadow-sm">
-                        <option value="">Any</option>
-                        @foreach ($subjects as $subject)
-                            <option value="{{ $subject->id }}" @selected(($filters['subject_id'] ?? null) == $subject->id)>{{ $subject->name }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div>
-                    <x-input-label value="Tutor type" />
-                    <select name="tutor_type" class="block mt-1 w-full border-gray-300 rounded-md shadow-sm">
-                        <option value="">Any</option>
-                        <option value="graduate" @selected(($filters['tutor_type'] ?? null) === 'graduate')>Graduate</option>
-                        <option value="university_student" @selected(($filters['tutor_type'] ?? null) === 'university_student')>University student</option>
-                    </select>
-                </div>
-                <div>
-                    <x-input-label value="Level" />
-                    <select name="level" class="block mt-1 w-full border-gray-300 rounded-md shadow-sm">
-                        <option value="">Any</option>
-                        <option value="primary" @selected(($filters['level'] ?? null) === 'primary')>Primary</option>
-                        <option value="secondary" @selected(($filters['level'] ?? null) === 'secondary')>Secondary</option>
-                        <option value="high_school" @selected(($filters['level'] ?? null) === 'high_school')>High school</option>
-                        <option value="university" @selected(($filters['level'] ?? null) === 'university')>University</option>
-                    </select>
-                </div>
-                <div>
-                    <x-input-label value="Budget (TL/hr)" />
-                    <x-text-input type="number" name="max_price" class="block mt-1 w-full" :value="$filters['max_price'] ?? ''" />
-                </div>
-                <div>
-                    <x-primary-button class="w-full justify-center">Search</x-primary-button>
-                </div>
-            </form>
+            <p class="text-sm text-gray-700">
+                @if ($subjects->isNotEmpty())
+                    <span class="badge badge-gray mr-1">{{ $subjects->map->label->join(', ') }}</span>
+                @endif
+                <span class="font-semibold">{{ trans_choice(':count tutor found|:count tutors found', $results->count()) }}</span>
+                · {{ __('Best match first') }}
+            </p>
 
-            <div class="grid gap-4">
-                @forelse ($results as $row)
-                    @php $tutor = $row['tutor']; @endphp
-                    <div class="bg-white shadow-sm sm:rounded-lg p-5 flex justify-between items-start">
-                        <div>
-                            <div class="flex items-center gap-2">
-                                <a href="{{ route('tutors.show', $tutor) }}" class="font-semibold text-lg hover:underline">{{ $tutor->user->name }}</a>
+            @forelse ($results as $row)
+                @php $tutor = $row['tutor']; @endphp
+                <article class="card">
+                    <div class="p-5 flex flex-col sm:flex-row gap-4">
+                        <x-avatar :name="$tutor->user->name" class="w-14 h-14 text-lg" />
+                        <div class="flex-1 min-w-0">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <h2 class="text-lg font-semibold"><a href="{{ route('tutors.show', $tutor) }}" class="hover:underline">{{ $tutor->user->name }}</a></h2>
                                 @if ($tutor->isVerified())
-                                    <span class="bg-green-100 text-green-800 text-xs font-semibold px-2 py-1 rounded">Verified</span>
+                                    <x-verified-badge />
                                 @endif
-                                <span class="text-sm text-gray-500">{{ $tutor->city->name }}</span>
                             </div>
-                            <p class="text-gray-600 mt-1">{{ Str::limit($tutor->bio, 160) }}</p>
-                            <p class="text-sm text-gray-500 mt-1">
-                                {{ $tutor->subjects->pluck('name')->join(', ') }} ·
-                                {{ number_format($tutor->hourly_price, 0) }} TL/hr ·
-                                ⭐ {{ number_format($tutor->avg_rating, 1) }} ({{ $tutor->review_count }})
-                            </p>
-                            @if ($row['score'] !== null)
-                                <p class="text-xs text-indigo-600 mt-1">
-                                    Match score: {{ number_format($row['score'] * 100, 0) }}%
-                                    (location {{ $row['breakdown']['distance'] }}, budget {{ $row['breakdown']['budget'] }}, rating {{ $row['breakdown']['rating'] }})
-                                </p>
-                            @endif
+                            <p class="text-sm text-gray-600">{{ $tutor->city->label }} · {{ __(\App\Models\TutorProfile::TYPES[$tutor->tutor_type]) }}</p>
+                            <p class="mt-2 text-gray-800">{{ Str::limit($tutor->bio, 160) }}</p>
+                            <div class="mt-3 flex flex-wrap gap-2">
+                                @foreach ($tutor->subjects as $subject)
+                                    <span class="badge badge-gray">{{ $subject->label }}</span>
+                                @endforeach
+                            </div>
                         </div>
-                        @auth
-                            @if (auth()->user()->hasRole('student'))
-                                <form method="POST" action="{{ route('contact-requests.store', $tutor) }}" class="flex flex-col gap-2 w-40">
-                                    @csrf
-                                    @if ($tutor->subjects->isNotEmpty())
-                                        <select name="subject_id" class="text-sm border-gray-300 rounded-md">
-                                            <option value="">Any subject</option>
-                                            @foreach ($tutor->subjects as $subject)
-                                                <option value="{{ $subject->id }}">{{ $subject->name }}</option>
-                                            @endforeach
-                                        </select>
-                                    @endif
-                                    <select name="level" class="text-sm border-gray-300 rounded-md">
-                                        <option value="">Any level</option>
-                                        <option value="primary">Primary</option>
-                                        <option value="secondary">Secondary</option>
-                                        <option value="high_school">High school</option>
-                                        <option value="university">University</option>
-                                    </select>
-                                    <x-secondary-button class="justify-center">Request contact</x-secondary-button>
-                                </form>
-                            @endif
-                        @endauth
+                        <div class="sm:text-right sm:w-40 shrink-0 space-y-2">
+                            <p class="text-lg font-bold">{{ __(':price TL / hour', ['price' => number_format($tutor->hourly_price, 0)]) }}</p>
+                            <x-rating :tutor="$tutor" class="block text-sm" />
+                            <a href="{{ route('tutors.show', $tutor) }}" class="btn btn-primary w-full">{{ __('View profile') }}</a>
+                        </div>
                     </div>
-                @empty
-                    <p class="text-gray-500">No tutors match your filters yet.</p>
-                @endforelse
-            </div>
-        </div>
+
+                    <div class="border-t border-gray-200 bg-gray-50 rounded-b-lg px-5 py-3 grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-2 text-sm">
+                        <p class="font-semibold text-indigo-800">{{ __('Match: :score%', ['score' => number_format($row['score'] * 100, 0)]) }}</p>
+                        @foreach (Arr::except(['distance' => __('Location'), 'budget' => __('Budget'), 'rating' => __('Rating')], $hiddenScores) as $key => $label)
+                            @php $percent = (int) round($row['breakdown'][$key] * 100); @endphp
+                            <div>
+                                <p class="flex justify-between gap-2 text-gray-700"><span>{{ $label }}</span><span>{{ $percent }}%</span></p>
+                                <div class="mt-1 h-1.5 rounded-full bg-gray-300 overflow-hidden"><div class="h-full bg-indigo-600" style="width: {{ $percent }}%"></div></div>
+                            </div>
+                        @endforeach
+                    </div>
+                </article>
+            @empty
+                <div class="card p-8 text-center">
+                    @if ($subjectText !== '' && $subjects->isEmpty())
+                        <p class="font-semibold">{{ __('We could not find a subject called “:text”.', ['text' => $subjectText]) }}</p>
+                        <p class="hint">{{ __('Check the spelling or write another subject.') }}</p>
+                    @else
+                        <p class="font-semibold">{{ __('No tutors match these filters.') }}</p>
+                        <p class="hint">{{ __('Try another city or a higher budget.') }}</p>
+                    @endif
+                    <a href="{{ route('search.index') }}" class="btn btn-secondary mt-4">{{ __('See all tutors') }}</a>
+                </div>
+            @endforelse
+        </section>
     </div>
 </x-app-layout>
