@@ -52,7 +52,7 @@ class SearchController extends Controller
         $city = $cities->firstWhere('id', $request->integer('city_id'));
         $tutors = $city ? (clone $query)->where('city_id', $city->id)->get() : $query->get();
 
-        // Nobody in the chosen city: show the others, the nearest ones are ranked first.
+        // Nobody in the chosen city: show suitable tutors from the other cities.
         $showsOtherCities = $city && $tutors->isEmpty() && ($tutors = $query->get())->isNotEmpty();
 
         // Ranking works for guests too: use the city chosen in the search
